@@ -2,13 +2,13 @@ import Chart from 'chart.js/auto';
 import api from '../commons/api-client.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
-    const canvas = document.getElementById('mainChart');
+    const chartCanvas = document.getElementById('mainChart');
 
-    if (!canvas) {
+    if (!chartCanvas) {
         return;
     }
 
-    const url = canvas.dataset.url;
+    const url = chartCanvas.dataset.url;
 
     if (!url) {
         return;
@@ -17,13 +17,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
         const data = await api.get(url);
 
-        new Chart(canvas, {
+        new Chart(chartCanvas, {
             type: 'line',
             data: {
                 labels: data.labels ?? [],
                 datasets: [
                     {
-                        label: 'Ingresos (Bs)',
+                        label: chartCanvas.dataset.seriesLabel ?? '',
                         data: data.data ?? [],
                         tension: 0.3,
                         fill: false,
