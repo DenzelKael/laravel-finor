@@ -15,6 +15,11 @@ class PaymentFactory extends Factory
 {
     protected $model = Payment::class;
 
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
     public function definition(): array
     {
         return [
@@ -28,5 +33,14 @@ class PaymentFactory extends Factory
             'void_reason' => null,
             'voided_at' => null,
         ];
+    }
+
+    public function voided(): static
+    {
+        return $this->state(fn () => [
+            'status' => PaymentStatus::Voided,
+            'void_reason' => 'Error de monto',
+            'voided_at' => now(),
+        ]);
     }
 }
