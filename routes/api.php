@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\PlanController as ApiPlanController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DashboardController;
@@ -18,6 +19,18 @@ Route::controller(ApiPlanController::class)
         Route::get('/', 'index')->name('index');
         Route::get('/{plan}', 'show')->name('show');
     });
+
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:5,1')
+    ->name('api.login');
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('api.logout');
+
+    Route::get('/me', [AuthController::class, 'me'])
+        ->name('api.me');
+});
 
 Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/chart-data', [DashboardController::class, 'chartData'])
