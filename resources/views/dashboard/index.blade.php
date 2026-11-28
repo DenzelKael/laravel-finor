@@ -58,12 +58,13 @@
                 </div>
 
                 <div class="card-body">
-                    <div
-                        id="mainChart"
-                        data-url="{{ route('dashboard.chart') }}"
-                        data-series-label="{{ __('dashboard.chart_revenue') }}"
-                        style="min-height: 250px;"
-                    ></div>
+                    <div style="height: 250px;">
+                        <canvas
+                            id="mainChart"
+                            data-url="{{ route('dashboard.chart') }}"
+                            data-series-label="{{ __('dashboard.chart_revenue') }}"
+                        ></canvas>
+                    </div>
                 </div>
             </div>
         </div>

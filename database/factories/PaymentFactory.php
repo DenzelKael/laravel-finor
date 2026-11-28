@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class PaymentFactory extends Factory
 {
+    protected $model = Payment::class;
+
     /**
      * Define the model's default state.
      *
@@ -22,10 +24,14 @@ class PaymentFactory extends Factory
     {
         return [
             'subscription_id' => Subscription::factory(),
-            'amount' => fake()->randomFloat(2, 50, 500),
-            'payment_method' => PaymentMethod::cases()[0],
-            'payment_date' => now()->toDateString(),
+            'amount' => $this->faker->randomFloat(2, 10, 1000),
+            'payment_method' => $this->faker->randomElement(
+                PaymentMethod::cases()
+            ),
+            'payment_date' => $this->faker->dateTimeBetween('-3 months', 'now'),
             'status' => PaymentStatus::Registered,
+            'void_reason' => null,
+            'voided_at' => null,
         ];
     }
 
