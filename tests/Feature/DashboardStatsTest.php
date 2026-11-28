@@ -19,12 +19,14 @@ class DashboardStatsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_dashboard_displays_correct_stats()
+    public function test_dashboard_displays_correct_stats(): void
     {
         $user = User::factory()->create();
 
         $client = Client::factory()->create();
-        $plan = Plan::factory()->create(['precio' => 100]);
+        $plan = Plan::factory()->create([
+            'precio' => 100,
+        ]);
 
         $subscription = Subscription::factory()->create([
             'client_id' => $client->id,
@@ -33,7 +35,7 @@ class DashboardStatsTest extends TestCase
             'expiration_date' => now()->addDays(10),
         ]);
 
-        Payment::forceCreate([
+        Payment::factory()->create([
             'subscription_id' => $subscription->id,
             'amount' => 100,
             'payment_date' => now(),
@@ -41,9 +43,10 @@ class DashboardStatsTest extends TestCase
             'payment_method' => PaymentMethod::Cash->value,
         ]);
 
-        $response = $this->actingAs($user)->get('/dashboard');
+        $response = $this->actingAs($user)
+            ->get('/dashboard');
 
-        $response->assertStatus(200);
+        $response->assertOk();
         $response->assertViewHas('activeClients', 1);
         $response->assertViewHas('monthlyRevenue', 100);
         $response->assertViewHas('expiringSubscriptions', 1);
@@ -57,7 +60,9 @@ class DashboardStatsTest extends TestCase
         $user->givePermissionTo($permission);
 
         $client = Client::factory()->create();
-        $plan = Plan::factory()->create(['precio' => 500]);
+        $plan = Plan::factory()->create([
+            'precio' => 500,
+        ]);
 
         $subscription = Subscription::factory()->create([
             'client_id' => $client->id,
@@ -71,9 +76,11 @@ class DashboardStatsTest extends TestCase
             ->startOfYear()
             ->next(Carbon::MONDAY);
 
-        $secondWeekDate = $firstWeekDate->copy()->addWeek();
+        $secondWeekDate = $firstWeekDate
+            ->copy()
+            ->addWeek();
 
-        Payment::forceCreate([
+        Payment::factory()->create([
             'subscription_id' => $subscription->id,
             'amount' => 100,
             'payment_date' => $firstWeekDate->toDateString(),
@@ -81,15 +88,18 @@ class DashboardStatsTest extends TestCase
             'payment_method' => PaymentMethod::Cash->value,
         ]);
 
-        Payment::forceCreate([
+        Payment::factory()->create([
             'subscription_id' => $subscription->id,
             'amount' => 50,
-            'payment_date' => $firstWeekDate->copy()->addDay()->toDateString(),
+            'payment_date' => $firstWeekDate
+                ->copy()
+                ->addDay()
+                ->toDateString(),
             'status' => PaymentStatus::Registered->value,
             'payment_method' => PaymentMethod::Cash->value,
         ]);
 
-        Payment::forceCreate([
+        Payment::factory()->create([
             'subscription_id' => $subscription->id,
             'amount' => 200,
             'payment_date' => $secondWeekDate->toDateString(),
